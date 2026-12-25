@@ -1,0 +1,37 @@
+
+==============================================================================
+F1. ADDING CONTROLS ONE GROUP AT A TIME (21-day horizon)
+==============================================================================
+  Every row uses the same fund-days: those with ALL added controls
+  available, so changes come from the controls, not the sample.
+
+  cat x date:
+      baseline (1-, 5-, 21-day returns)           3.84** (+2.43)  days=952
+      + 63/126/252-day returns                    3.13** (+2.06)  days=952
+      + 60-day volatility                         3.62** (+2.26)  days=952
+      + market and category betas                 3.68** (+2.39)  days=952
+      + log size                                  3.77** (+2.35)  days=952
+      + log investors                             3.84** (+2.47)  days=952
+      + log age                                   3.79** (+2.39)  days=952
+      + zero-flow share                           3.89** (+2.52)  days=952
+      all controls                                2.82*  (+1.90)  days=952
+
+  equity:
+      baseline (1-, 5-, 21-day returns)           5.26   (+1.04)  days=952
+      + 63/126/252-day returns                    6.06   (+1.21)  days=952
+      + 60-day volatility                         5.50   (+1.06)  days=952
+      + market and category betas                 2.21   (+0.43)  days=952
+      + log size                                  4.79   (+0.93)  days=952
+      + log investors                             5.52   (+1.11)  days=952
+      + log age                                   5.31   (+1.06)  days=952
+      + zero-flow share                           5.11   (+1.07)  days=952
+      all controls                                5.25   (+1.06)  days=952
+  cat x date, baseline on the full sample:     4.78***(+3.01)  days=1183
+  equity, baseline on the full sample:    14.34***(+2.94)  days=1183
+
+==============================================================================
+F2. PREDICTED VS RESIDUAL FLOW, EACH PER ONE S.D. OF ITSELF
+==============================================================================
+  predicted (by past returns) flow, per s.d. of itself     57.88***(+3.86)
+  residual flow, per s.d. of itself                         6.43***(+2.86)
+  s.d. of predicted flow / s.d. of flow: 0.101

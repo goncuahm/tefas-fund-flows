@@ -1,0 +1,61 @@
+
+==============================================================================
+H1. SPECIFICATION (0), POOLED, NO CONTROLS (NW 21 lags)
+==============================================================================
+   1-day       0.82***(+2.97)   (NW10 t +2.87)  days=1223
+   5-day       3.67***(+3.98)   (NW10 t +3.84)  days=1219
+  10-day       8.26***(+5.60)   (NW10 t +5.68)  days=1214
+  21-day      14.42***(+5.31)   (NW10 t +6.04)  days=1203
+
+==============================================================================
+H2. EQUITY FUND-DAYS MISSING A CONTROL ON THE COMMON DAYS
+==============================================================================
+  equity fund-days with every control: 186,492
+  equity fund-days missing a control:  78,936
+  missing a control    panel history (days) q25/q50/q75 = [63.0, 123.0, 186.0];  <252 days: 99.0%;  <120 days: 48.5%
+  every control        panel history (days) q25/q50/q75 = [401.0, 583.0, 824.0];  <252 days: 0.0%;  <120 days: 0.0%
+  share of missing fund-days on which each control is unavailable:
+      r63           25.3%
+      r126          51.7%
+      r252          99.6%
+      vol60         15.9%
+      beta_m        24.0%
+      beta_c        24.0%
+      size           0.0%
+      inv            0.0%
+      age            0.0%
+      zero_flow     15.8%
+  equity funds contributing missing fund-days: 356
+
+==============================================================================
+H3. TITLE-BASED CATEGORIES VS OFFICIAL TEFAS UMBRELLA TYPES
+==============================================================================
+  sample funds still listed on TEFAS (Dec 2026): 1754 of 1796
+official umbrella  Borclanma Araclari  Degisken  Fon Sepeti  Hisse Senedi  Karma  Katilim  Kiymetli Madenler  Serbest
+title category                                                                                                       
+DEBT                               46         0           1             0      0        0                  0        0
+EQUITY                              1         0           0           166      0        0                  0      277
+FOREIGN_FX                         12         1           5            12      0        3                  0      516
+FUND_BASKET                         0         0          68             0      0        0                  0        6
+GOLD                                0         0           1             0      0       13                 25        2
+HEDGE                               0         1           0             0      0        0                  0      360
+MIXED                               0         2           0             0      7        0                  0        0
+PARTICIPATION                       0         0           2             0      0       44                  0       21
+PRECIOUS                            0         0           9             0      0        1                  0        6
+VARIABLE                            0       146           0             0      0        0                  0        0
+
+==============================================================================
+H4. EQUITY BY OFFICIAL UMBRELLA, AND CELLS DEFINED BY UMBRELLA (21-day, NW 21)
+==============================================================================
+  equity, official equity umbrella              166 funds      3.59   (+1.54)  days=1183
+  equity, official Serbest (hedge) umbrella     277 funds     23.22***(+2.65)  days=1183
+  equity, no longer listed                        4 funds       nan   (+nan)  days=0
+  (equity sub-groups use MIN_FUNDS = 15)
+  listed funds, umbrella x date FE            1754 funds      6.90***(+3.60)  days=1183
+  listed funds, title category x date FE      1754 funds      4.69***(+2.90)  days=1183
+
+==============================================================================
+H5. PENSION COMPARISON ON COMPARABLE MANDATES, NW 21 (D7 repeated)
+==============================================================================
+  mandated excl. money-market vs mutual          mutual     6.47***(+2.86)  pension    -0.23   (-0.51)  diff    -6.71***(-2.85)  days=1182
+  selectable pension equity vs mutual equity     mutual    14.36***(+2.94)  pension    -4.47   (-0.95)  diff   -18.86***(-2.76)  days=1181

@@ -1,0 +1,51 @@
+
+==============================================================================
+TABLE 4 (paper strategy), DETERMINISTIC BUY ORDER
+==============================================================================
+  excess: portfolio 15.64% (Sharpe 1.30, DD -23.38%), EW 12.41% (Sharpe 1.19, DD -27.83%)
+  difference: +3.02 pp/yr arithmetic (t NW10 +1.85, NW21 +1.83); +3.23 pp compounded; turnover 17.3%/day
+
+==============================================================================
+C5. CATEGORY-MATCHED AND EQUITY-ONLY BENCHMARKS
+==============================================================================
+
+  Average composition of the high-flow portfolio (share of holdings):
+      EQUITY 24.0%, FOREIGN_FX 23.7%, VARIABLE 15.2%, HEDGE 11.5%, FUND_BASKET 7.2%, PARTICIPATION 5.6%, DEBT 4.9%, GOLD 4.7%, PRECIOUS 2.1%, MIXED 1.1%
+
+  High-flow quintile: excess return 15.64%, Sharpe 1.30
+
+      benchmark                            excess %  Sharpe  diff pp/yr  t NW10  t NW21
+      equal-weighted, all funds (paper)       12.41    1.19       +3.02    1.85    1.83
+      category-matched                        13.89    1.29       +1.68    1.73    1.82
+      equity funds, equal-weighted            28.62    1.31      -12.31   -1.73   -1.70
+
+  Equity-only strategy (top flow quintile of equity funds) vs equity EW:
+      portfolio 30.94% (Sharpe 1.32), benchmark 28.62% (Sharpe 1.31), difference +2.15 pp/yr, t = +0.82 (NW10), +0.79 (NW21), turnover 19.1%/day
+
+==============================================================================
+D5. BACKTEST WITH EXPLICIT ORDERS, SETTLEMENT AND CASH
+==============================================================================
+  Day t data are seen on the morning of t+1; orders execute at the t+1
+  close. A buy needs settled cash at submission; sale proceeds settle
+  SETTLE business days after execution and only then fund new buys.
+  Settled idle cash earns the money-market rate; unsettled proceeds earn
+  nothing. Each day the book sells funds that have left the top flow
+  quintile, once held for the minimum period, and buys new entrants
+  (highest flow first) with the settled cash available, up to an equal
+  weight of current wealth. No leverage, no short sales.
+
+      case                                                 excess %  Sharpe  vs EW pp  t NW21 turnover/d
+      all funds, T+2, hold >= 3d                              -1.91   -0.24    -13.78   -5.58      33.1%
+      all funds, T+3 foreign/FX/hedge/basket, hold >= 3d      -3.76   -0.51    -15.72   -5.88      30.9%
+      all funds, T+2, hold >= 3d, 10 bp/trade                 -9.77   -1.24    -22.12   -8.96      33.1%
+      all funds, T+2, hold >= 3d, 25 bp/trade                -20.39   -2.59    -34.64  -14.00      33.1%
+      all funds, T+2, hold >= 21d                             10.48    0.98     -1.61   -1.39       8.3%
+      all funds, T+2, hold >= 21d, 25 bp/trade                 4.87    0.46     -6.83   -5.87       8.3%
+      equity only, T+2, hold >= 3d                             6.07    0.40    -20.24   -4.99      34.2%
+      equity only, T+2, hold >= 21d                           24.17    1.13     -3.33   -1.57       8.4%
+
+  Reconciling Table 6 (original strategy):
+      difference of compounded excess returns  3.23 pp
+      mean daily active return x 252           3.02 pp  (the 2.60 in Table 6)
+      compounded daily active return           3.00 pp
+      holdings list written: holdings_for_tax_check.csv (1634 funds; top 40 = 8.2% of position-days)

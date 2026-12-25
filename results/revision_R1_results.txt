@@ -1,0 +1,363 @@
+
+==============================================================================
+C1. NEWEY-WEST LAG LENGTH, 21-DAY HORIZON
+==============================================================================
+  Overlapping 21-day forward returns induce MA(20) dependence in the daily
+  coefficient series. Columns re-estimate the t-statistic with 10, 21, 42
+  and 63 lags; the last column averages 21 non-overlapping subsamples
+  (every 21st cross-section, one per starting offset) with plain OLS
+  standard errors, which needs no lag choice at all.
+
+  specification                           coef     NW10     NW21     NW42     NW63   non-ovl t (med/min)
+  (0) pooled, no controls                14.42     6.04     5.31     4.78     4.39         2.14 / 0.88
+  (1) pooled, past-return controls        6.47     3.13     2.86     2.79     2.70         0.96 / -0.02
+  (3) category x date FE                  4.78     3.12     3.01     3.09     3.18         0.96 / -0.13
+  equity funds only                      14.34     3.05     2.94     3.08     3.13         0.61 / -0.29
+  domestic liquid core, cat x date        9.13     3.62     3.40     3.43     3.42         0.87 / -0.09
+  (2) + category dummies                  5.73     3.35     3.24     3.35     3.40        (n/a: undated)
+
+  Automatic bandwidth (Newey-West 1994 rule, 4(T/100)^(2/9)) for T = 1183: 6 lags
+
+==============================================================================
+C2. RETURN CHASING: THREE PIECES OF DIRECT EVIDENCE
+==============================================================================
+
+  (a) Do flows chase past returns? Daily cross-sections of z(flow_t) on
+      z-scored 1-, 5- and 21-day past returns (Fama-MacBeth, NW 21 lags).
+      past  1-day return   slope -0.0110   (t = -5.66)
+      past  5-day return   slope +0.0235   (t = +6.59)
+      past 21-day return   slope +0.0488   (t = +12.53)
+      mean cross-sectional R^2 = 0.0128
+
+  (b) Gelbach (2016) decomposition. On each day's common sample, the drop
+      in the flow coefficient from (0) to (1) equals sum_k Gamma_k x beta_k,
+      where Gamma_k is the slope of past return k on flow and beta_k is the
+      coefficient on past return k in (1). This identity attributes the drop
+      to each past-return horizon, with its own standard error.
+      flow, no controls            13.35***(+5.17)
+      flow, with controls           6.47***(+2.86)
+      total drop                    6.89***(+3.75)   = 51.6% of the raw coefficient
+        via past  1-day return      0.28   (+0.74)   (  4.1% of the drop)
+        via past  5-day return      0.99   (+1.09)   ( 14.3% of the drop)
+        via past 21-day return      5.62***(+4.14)   ( 81.6% of the drop)
+
+  (c) Each day, flow is split into the part predicted by past returns and
+      the residual. Both parts are scaled by the s.d. of total flow and
+      entered together, with no return controls.
+      performance-predicted flow    592.36***(+3.30)
+      residual (unexplained) flow     6.47***(+2.86)
+      difference                    585.89***(+3.26)
+
+==============================================================================
+C3. DELAYED NAV ADJUSTMENT: TWO NEW TESTS
+==============================================================================
+
+  (a) Higher-order autocorrelation: mean of sum_{k=1..5} AC(k) by category
+      category       funds     AC1     AC2     AC3     AC4     AC5  sum1-5
+      DEBT              47   0.105   0.065   0.031   0.037   0.244   0.481
+      FOREIGN_FX       565   0.089   0.032  -0.019   0.028   0.069   0.199
+      EQUITY           448   0.053   0.022   0.028   0.039   0.008   0.150
+      VARIABLE         146   0.086   0.023   0.005   0.015   0.018   0.147
+      HEDGE            379   0.046   0.008   0.002   0.020   0.069   0.146
+      PARTICIPATION     70   0.014  -0.015  -0.008   0.032   0.119   0.142
+      FUND_BASKET       75   0.094   0.003   0.007   0.021   0.015   0.140
+      PRECIOUS          16   0.101  -0.076   0.056   0.048  -0.051   0.078
+      MIXED              9   0.096   0.062  -0.069   0.014  -0.029   0.074
+      GOLD              41   0.045  -0.079   0.014   0.026  -0.001   0.004
+
+  (b) Dimson (1979) regressions, fund by fund: r_i,t on the leave-one-out
+      equal-weighted return of its own category at t, t-1 and t-2. A fund
+      whose NAV adjusts with a delay loads on the lagged category returns.
+      Flagged: lag-beta sum (b1+b2) > 0 with t > 1.96.
+      category       funds      b0      b1      b2   b1+b2  flagged
+      DEBT              47   0.965   0.011   0.001   0.012    14.9%
+      PARTICIPATION     70   1.030   0.019  -0.008   0.011    20.0%
+      PRECIOUS          16   0.993   0.007   0.001   0.008    37.5%
+      VARIABLE         146   1.007   0.000   0.003   0.004    19.9%
+      MIXED              9   0.967  -0.004   0.005   0.002    11.1%
+      GOLD              41   0.979   0.004  -0.002   0.002    12.2%
+      EQUITY           448   0.979  -0.003   0.003   0.000     5.8%
+      FUND_BASKET       75   0.974   0.001  -0.001  -0.001    10.7%
+      HEDGE            377   1.002  -0.004   0.002  -0.002    24.7%
+      FOREIGN_FX       565   0.985  -0.005  -0.002  -0.007    15.0%
+      flagged funds: 274 of 1794
+
+  (c) Re-estimation (i) excluding every flagged fund and (ii) adding, as a
+      control, the catch-up a fund's own lag structure implies for the
+      forward window: b1_i x LOO_i,t+1 + b2_i x LOO_i,t (returns on day t+2,
+      the first day of the forward window, owed to category moves already
+      realised by the execution date).
+
+      specification                           funds        coef (t, NW21)
+      all funds, cat x date (baseline)         1796        4.78***(+3.01)
+      excl. flagged funds, cat x date          1520        4.89***(+2.84)
+      all funds + catch-up control             1796        4.81***(+3.07)   [catch-up slope +0.848, t=+1.79]
+      equity (baseline)                         448       14.34***(+2.94)
+      equity excl. flagged                      422       16.01***(+3.21)
+      equity + catch-up control                 448       15.00***(+3.08)   [catch-up slope +0.003, t=+3.09]
+
+==============================================================================
+C4. CONTROLLING FOR LAGGED FLOWS
+==============================================================================
+
+  Persistence: mean daily cross-sectional correlation of flow_t with lagged flow
+      corr(flow_t, flow t-1       ) = 0.225  (t = +34.90)
+      corr(flow_t, flow t-2..t-5  ) = 0.255  (t = +36.24)
+      corr(flow_t, flow t-6..t-21 ) = 0.184  (t = +24.34)
+
+      specification                                 flow_t    flow t-1    t-2..t-5   t-6..t-21
+      pooled (1)                            6.47***(+2.86)
+      pooled (1) + lagged flows             4.35***(+3.00)   2.69(+1.80)   3.83(+1.43)   8.90(+2.07)
+      cat x date (3)                        4.78***(+3.01)
+      cat x date (3) + lagged flows         3.17***(+2.74)   1.98(+1.63)   2.57(+1.22)   6.94(+2.44)
+      equity                               14.34***(+2.94)
+      equity + lagged flows                 9.79***(+2.68)   5.66(+1.48)  10.33(+1.40)  20.49(+2.05)
+      (lagged-flow regressors are z-scored, within each category-day cell
+       under cat x date FE, so all flow coefficients are per one s.d.)
+
+==============================================================================
+C5. CATEGORY-MATCHED AND EQUITY-ONLY BENCHMARKS
+==============================================================================
+
+  Average composition of the high-flow portfolio (share of holdings):
+      EQUITY 24.1%, FOREIGN_FX 23.7%, VARIABLE 15.2%, HEDGE 11.5%, FUND_BASKET 7.3%, PARTICIPATION 5.6%, DEBT 4.9%, GOLD 4.6%, PRECIOUS 2.1%, MIXED 1.0%
+
+  High-flow quintile: excess return 15.36%, Sharpe 1.27
+
+      benchmark                            excess %  Sharpe  diff pp/yr  t NW10  t NW21
+      equal-weighted, all funds (paper)       12.41    1.19       +2.78    1.71    1.69
+      category-matched                        13.85    1.29       +1.48    1.53    1.61
+      equity funds, equal-weighted            28.62    1.31      -12.55   -1.77   -1.74
+
+  Equity-only strategy (top flow quintile of equity funds) vs equity EW:
+      portfolio 31.31% (Sharpe 1.33), benchmark 28.62% (Sharpe 1.31), difference +2.44 pp/yr, t = +0.90 (NW10), +0.85 (NW21), turnover 19.2%/day
+
+==============================================================================
+C6. INFLOWS AND OUTFLOWS SEPARATELY
+==============================================================================
+  flow+ = max(flow, 0) and flow- = min(flow, 0), both divided by the daily
+  cross-sectional s.d. of flow, entered together. A positive coefficient on
+  flow- means larger outflows (more negative flow) predict LOWER returns.
+
+      specification             inflow (flow+)       outflow (flow-)            difference
+      pooled (1)                5.32   (+1.24)        8.93   (+1.39)       -3.61   (-0.36)
+      cat x date (3)            3.98   (+1.41)        4.11   (+1.39)       -0.13   (-0.03)
+      equity                   17.15** (+1.97)       18.69*  (+1.86)       -1.54   (-0.10)
+
+      fund-days with inflow 24.2%, with outflow 25.8%
+
+==============================================================================
+D1. RECONCILING SPECIFICATIONS (2) AND (3) ON A COMMON SAMPLE
+==============================================================================
+  Common sample: each day, funds in category cells with >= MIN_CAT_FUNDS
+  funds and complete data, at least two such cells. Steps change ONE thing
+  at a time: (a) pooled, (b) + category dummies, (c) within-cell demeaning
+  with the same global flow scaling (must equal (b) by Frisch-Waugh-Lovell),
+  (d) as (c) but flow standardised within each cell (= specification (3)).
+      (a) pooled, common sample                           6.27***(+2.73)  days=1183
+      (b) + category dummies                              5.73***(+3.24)  days=1183
+      (c) within-cell demeaning, global flow scale        5.73***(+3.24)  days=1183
+      (d) within-cell flow scale (= (3))                  4.78***(+3.01)  days=1183
+      category dummies (b)-(a)                           -0.55   (-0.37)   max |daily diff| = 1.37e-02
+      FWL check (c)-(b), must be 0                       -0.00   (-0.67)   max |daily diff| = 3.82e-16
+      within-cell scaling (d)-(c)                        -0.95** (-2.12)   max |daily diff| = 1.07e-02
+      Original Table 2 values, for comparison: (1) 6.47, (2) 5.73, (3) 4.78.
+
+==============================================================================
+D2. INFERENCE: BLOCK BOOTSTRAP, JOINT BANDS, CATEGORY DIFFERENCES
+==============================================================================
+
+  (a) Calendar-time circular block bootstrap of the daily coefficient
+      series (5,000 draws). 95% interval in bp, two-sided p-value.
+      specification                           coef                block 21                block 42                block 63
+      (0) pooled, no controls                14.42   [  9.20, 19.87] p=0.000   [  8.84, 20.56] p=0.000   [  8.31, 21.27] p=0.000
+      (1) pooled, past-return controls        6.47   [  1.94, 10.75] p=0.004   [  1.56, 10.82] p=0.005   [  1.68, 10.93] p=0.007
+      (3) category x date FE                  4.78   [  1.77,  8.01] p=0.003   [  1.80,  7.85] p=0.001   [  1.97,  7.73] p=0.002
+      equity funds only                      14.34   [  4.60, 24.29] p=0.004   [  5.48, 23.56] p=0.003   [  5.57, 23.39] p=0.003
+      domestic liquid core, cat x date        9.13   [  3.90, 14.23] p=0.001   [  3.91, 14.37] p=0.001   [  3.60, 14.43] p=0.001
+
+  (b) Figure 1 rebuilt with joint inference. For every decision day the
+      60 single-day marginal coefficients are estimated in one pass and
+      cumulated, so each day contributes a whole cumulative path. Bands come
+      from a 63-day block bootstrap of those paths (pointwise 95% and a
+      simultaneous sup-t band), so covariance across horizons is retained.
+      pooled   n=1144: day 21  4.54 bp [0.27,8.52], day 41  6.79, day 60  5.83 bp [-4.64,16.85]; sup-t critical value 2.55
+               peak at day 42; day 60 minus peak -1.14 bp [-4.45,2.42], p=0.517
+      catdate  n=1144: day 21  3.15 bp [0.74,5.49], day 41  5.33, day 60  5.32 bp [-1.28,12.46]; sup-t critical value 2.58
+               peak at day 42; day 60 minus peak -0.13 bp [-2.66,2.67], p=0.922
+      figure saved: figure1_event_time_joint.png
+
+  (c) Category coefficients and formal differences. Each day, separate
+      within-category slopes (specification (1) inside each category);
+      differences use only days on which both categories are estimable.
+      Holm adjustment across the eight category tests and across the
+      seven equity-minus-other differences; Wald test of equal slopes.
+
+      category               coef (NW21)  days       p   Holm p
+      EQUITY           14.36***(+2.94)  1182   0.003    0.026
+      HEDGE             8.08*  (+1.70)  1183   0.090    0.628
+      PARTICIPATION     3.68   (+1.49)   768   0.137    0.822
+      FUND_BASKET       1.82   (+0.89)  1155   0.373    1.000
+      VARIABLE          1.16   (+0.44)  1183   0.658    1.000
+      GOLD             -1.07   (-0.51)   468   0.612    1.000
+      DEBT             -1.14   (-0.55)  1161   0.581    1.000
+      FOREIGN_FX       -1.34   (-1.38)  1183   0.168    0.841
+
+      equity minus           diff (NW21)  days       p   Holm p
+      HEDGE             6.38   (+0.94)  1182   0.349    1.000
+      PARTICIPATION     4.41   (+0.86)   768   0.389    1.000
+      FUND_BASKET      12.70** (+2.32)  1154   0.020    0.082
+      VARIABLE         13.20** (+2.48)  1182   0.013    0.066
+      GOLD              5.82   (+0.88)   468   0.379    1.000
+      DEBT             15.40***(+2.82)  1160   0.005    0.029
+      FOREIGN_FX       15.69***(+3.05)  1182   0.002    0.016
+      all others       11.66** (+2.03)  1182
+
+      categories in the joint test: EQUITY, HEDGE, PARTICIPATION, FUND_BASKET, VARIABLE, GOLD, DEBT, FOREIGN_FX
+      Wald test, all slopes equal: chi2(7) = 9.71, p = 0.2056, on 468 days with every category estimable
+
+==============================================================================
+D3. LONGER MOMENTUM, RISK AND SIZE CONTROLS; RISK-ADJUSTED RETURNS
+==============================================================================
+  Added controls (all known at t): past 63-, 126-, 252-day returns; 60-day
+  volatility; 120-day betas on the equal-weighted market and on the fund's
+  own category (leave-one-out); log fund size; log investors; log age;
+  share of zero-flow days over 60 days (an illiquidity / inactivity proxy).
+      pooled, baseline controls           6.47***(+2.86)  days=1183
+      pooled, + all controls              3.84** (+2.13)  days=952
+      pooled, + all except r252           3.41*  (+1.95)  days=1078
+      cat x date, baseline                4.78***(+3.01)  days=1183
+      cat x date, + all controls          2.82*  (+1.90)  days=952
+      cat x date, + all except r252       2.59*  (+1.70)  days=1078
+      equity, baseline                   14.34***(+2.94)  days=1183
+      equity, + all controls              5.25   (+1.06)  days=952
+      equity, + all except r252           4.17   (+0.95)  days=1078
+
+  Risk-adjusted forward returns: 21-day forward return minus beta x the
+  benchmark's return over the same window, with beta from the prior 120
+  days only (market = equal-weighted all funds; category = leave-one-out
+  category index).
+      market-adjusted         pooled                      7.33***(+3.99)
+      market-adjusted         cat x date                  4.59***(+2.79)
+      market-adjusted         equity                      9.26*  (+1.85)
+      market-adjusted         equity + all controls       5.25   (+1.06)
+      category-beta-adjusted  pooled                      2.93   (+1.62)
+      category-beta-adjusted  cat x date                  3.09*  (+1.81)
+      category-beta-adjusted  equity                      7.17   (+1.51)
+      category-beta-adjusted  equity + all controls       5.24   (+1.05)
+
+==============================================================================
+D4. EXECUTION DELAYS AND VALUATION CHARACTERISTICS WITHIN EQUITY FUNDS
+==============================================================================
+  (a) Forward window started s extra trading days after the execution
+      date: P(t+1+s+21)/P(t+1+s) - 1. A stale-price catch-up concentrates in
+      the first days after the signal and should vanish quickly with s.
+      skip  0 days:   cat x date     4.78***(+3.01)   equity    14.34***(+2.94)
+      skip  1 days:   cat x date     4.17***(+2.61)   equity    10.96** (+2.18)
+      skip  2 days:   cat x date     4.01** (+2.52)   equity     9.92** (+2.00)
+      skip  5 days:   cat x date     3.01*  (+1.89)   equity     9.14** (+2.01)
+      skip 10 days:   cat x date     2.87*  (+1.79)   equity    11.07** (+2.36)
+
+  (b) Equity funds split by valuation characteristics (fund-level, full
+      sample): first-order autocorrelation, Dimson lag-beta sum, and index
+      versus non-index funds (index funds offer no scope for selection).
+      AC(1) tercile cut-offs [0.021 0.077]; lag-sum cut-offs [-0.048  0.006]
+      AC(1) low                     149 funds     4.67   (+1.38)  days=935
+      AC(1) mid                     149 funds     5.12   (+1.43)  days=1183
+      AC(1) high                    150 funds    20.66   (+1.46)  days=969
+      Dimson lag sum low            149 funds    10.71*  (+1.84)  days=1069
+      Dimson lag sum mid            149 funds    19.87***(+2.79)  days=1183
+      Dimson lag sum high           150 funds    11.95   (+1.13)  days=1072
+      non-index funds               429 funds    15.90***(+3.06)  days=1183
+      AC(1) high minus low                      20.45   (+1.40)
+      Dimson lag sum high minus low               0.99   (+0.08)
+      equity, flow x AC(1)         flow     8.72** (+2.12)   interaction    14.31*  (+1.95)
+      equity, flow x lag sum       flow    15.71***(+3.11)   interaction     2.98   (+0.44)
+
+==============================================================================
+D5. BACKTEST WITH EXPLICIT ORDERS, SETTLEMENT AND CASH
+==============================================================================
+  Day t data are seen on the morning of t+1; orders execute at the t+1
+  close. A buy needs settled cash at submission; sale proceeds settle
+  SETTLE business days after execution and only then fund new buys.
+  Settled idle cash earns the money-market rate; unsettled proceeds earn
+  nothing. Each day the book sells funds that have left the top flow
+  quintile and buys new entrants with the settled cash available, up to
+  an equal weight of current wealth. No leverage, no short sales.
+
+      case                                           excess %  Sharpe  vs EW pp  t NW21 turnover/d
+      all funds, T+2                                    -8.45   -1.37    -20.79   -6.31      48.9%
+      all funds, T+3 for foreign/FX, hedge, basket     -10.54   -1.85    -23.13   -6.51      44.2%
+      all funds, T+2, 10 bp per trade                  -19.07   -3.08    -33.11  -10.03      48.9%
+      all funds, T+2, 25 bp per trade                  -32.74   -5.29    -51.59  -15.60      48.9%
+      equity only, T+2                                  -3.57   -0.31    -30.27   -5.31      51.5%
+
+  Reconciling Table 6 (original strategy):
+      difference of compounded excess returns  2.95 pp
+      mean daily active return x 252           2.78 pp  (the 2.60 in Table 6)
+      compounded daily active return           2.75 pp
+      holdings list written: holdings_for_tax_check.csv (1625 funds; top 40 = 8.2% of position-days)
+
+==============================================================================
+D6. DATA CONSTRUCTION AND VALIDATION
+==============================================================================
+      codes_in_raw                            2074
+      codes_with_title_change                 39
+      codes_with_category_change              20
+      codes_ending_before_sample_end          40
+      codes_starting_after_sample_start       1450
+      universe_funds_ending_early             30
+      mean_missing_share_within_life          0.0026402185016427535
+      funds_with_any_gap                      98
+      backfill_files                          840
+      live_files                              386
+      examples of title changes:
+         ATJ  2021-09-01  AZİMUT PORTFÖY İKİNCİ DEĞİŞKEN FON
+         EIB  2021-09-01  ASTRA PORTFÖY DEĞİŞKEN FON
+         EID  2021-09-01  ASTRA PORTFÖY HİSSE SENEDİ FONU (HİSSE YOĞUN FON)
+         BGH  2023-07-24  AZİMUT PORTFÖY BGN HİSSE SENEDİ SERBEST ÖZEL FON (HİSSE SENEDİ YOĞUN FON)
+         EES  2023-09-20  ROTA PORTFÖY EE SERBEST (DÖVİZ) ÖZEL FON
+         ATJ  2024-12-30  AZİMUT PORTFÖY ÇINAR SERBEST (TL) ÖZEL FON
+         BGH  2024-12-30  AZİMUT PORTFÖY BGN SERBEST ÖZEL FON
+         EES  2024-12-30  İSTANBUL PORTFÖY EE SERBEST (DÖVİZ) ÖZEL FON
+         EIB  2024-12-30  QİNVEST PORTFÖY DEĞİŞKEN FON
+         EID  2024-12-30  QİNVEST PORTFÖY HİSSE SENEDİ FONU (HİSSE YOĞUN FON)
+
+  Point-in-time 120-observation rule: the paper's rule counts a fund's
+  observations over the full sample. Here a fund enters a cross-section
+  only once it already has 120 past prices on that date.
+      pooled (1), point-in-time             5.26***(+2.70)
+      cat x date (3), point-in-time         3.65** (+2.30)
+      equity, point-in-time                 8.11   (+1.48)
+
+  Official TEFAS fund types (umbrella classification) vs title categories:
+      received 4 rows; columns: ['fault']
+
+==============================================================================
+D7. PENSION COMPARISON: COMPARABLE MANDATES AND COMMON DATES
+==============================================================================
+      mandated excl. money-market vs mutual          mutual     6.47***(+3.13)  pension    -0.23   (-0.50)  diff    -6.71***(-3.09)  (46 pension funds)
+      selectable pension equity vs mutual equity     mutual    14.36***(+3.05)  pension    -4.47   (-1.12)  diff   -18.86***(-3.08)  (41 pension funds)
+      The equity comparison requires >= 15 funds per group per day (pension
+      equity funds are few); the other uses the usual MIN_FUNDS.
+
+==============================================================================
+E1. PERMUTATION INFERENCE: THE PLACEBO REPEATED
+==============================================================================
+  Flow is permuted across funds within each day, 500 times, and the
+  full Fama-MacBeth estimate is recomputed each time. The distribution
+  of placebo coefficients gives an exact-style p-value for the actual
+  coefficient, and the share of placebo |t| > 1.96 shows whether the
+  Newey-West tests reject too often (nominal 5%).
+
+      category x date FE (3): actual 4.78 bp (t NW10 +3.12, NW21 +3.01) on 1183 days
+        placebo coefficients: mean -0.02 bp, 95% range [-1.42, 1.53]; permutation p = 0.000
+        placebo |t| > 1.96: 4.4% with NW10, 4.4% with NW21 (nominal 5%)
+        placebo-based 5% critical |t|: 1.88 (NW10), 1.86 (NW21)
+
+      equity funds: actual 14.36 bp (t NW10 +3.05, NW21 +2.94) on 1183 days
+        placebo coefficients: mean +0.05 bp, 95% range [-5.30, 4.99]; permutation p = 0.000
+        placebo |t| > 1.96: 5.2% with NW10, 5.2% with NW21 (nominal 5%)
+        placebo-based 5% critical |t|: 2.05 (NW10), 1.98 (NW21)
+
+Done in 24.1 minutes.

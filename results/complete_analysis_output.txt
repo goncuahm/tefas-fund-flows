@@ -1,0 +1,148 @@
+Building panels ...
+  mutual   :  1796 funds x  1226 days (215 money-market excluded)
+  pension  :   390 funds x  1226 days (14 money-market retained)
+
+  [FIX B] within-system money-market rate: 0.1307%/day = 38.98% annualised, from 215 excluded funds
+          average fund: 50.78% annualised, excess +11.81 pp
+
+==============================================================================
+TABLE 1 — SAMPLE
+==============================================================================
+  funds                              1,796
+  trading days                       1,226
+  fund-day observations          1,465,721
+  sample                      2021-09-01 to 2026-07-17
+  median investors per fund            106
+  daily return mean / sd (%)   0.163 / 1.556
+  daily flow  mean / sd (%)    0.127 / 1.910
+  non-zero flow (%)                   50.0
+  mean corr(flow, return)           0.0114
+  categories: FOREIGN_FX=565, EQUITY=448, HEDGE=379, VARIABLE=146, FUND_BASKET=75, PARTICIPATION=70, DEBT=47, GOLD=41, PRECIOUS=16, MIXED=9
+
+==============================================================================
+TABLE 2 — FLOW AND FORWARD RETURNS (money-market funds excluded)
+==============================================================================
+
+  horizon            (1) pooled      (2) + category    (3) category x date FE
+  1-day           0.34   (+1.59)       0.34*  (+1.93)            0.23   (+1.39)
+  5-day           1.60** (+2.51)       1.45***(+2.62)            1.15** (+2.39)
+  10-day          3.62***(+3.02)       2.99***(+2.89)            2.35***(+2.62)
+  21-day          6.47***(+2.86)       5.73***(+3.24)            4.78***(+3.01)
+
+  within-category retains 74% of pooled at 21 days (t=+3.01), on 1,183 cross-sections
+
+==============================================================================
+TABLE 3 — FLOW-RETURN SENSITIVITY BY REGIME (fully interacted)
+==============================================================================
+
+  mutual, discretionary           1796
+  pension, BEFAS-tradeable         330
+  pension, BEFAS-excluded           60  (katki / baslangic / money mkt)
+
+  horizon             mutual   pension selectable   pension alloc.-fixed
+  1-day         0.34   (+1.59)       0.07   (+0.49)       0.04   (+0.86)
+  5-day         1.60** (+2.51)       0.54   (+0.98)       0.21** (+2.30)
+  10-day        3.62***(+3.02)       1.55   (+1.47)       0.33*  (+1.93)
+  21-day        6.47***(+2.86)       3.87** (+2.02)       0.54** (+2.05)
+
+  horizon     diff: selectable - mutual   diff: alloc.-fixed - mutual
+  1-day                 -0.27   (-1.24)             -0.30   (-1.34)
+  5-day                 -1.06   (-1.30)             -1.39** (-2.13)
+  10-day                -2.08   (-1.36)             -3.30***(-2.70)
+  21-day                -2.61   (-0.91)             -5.94***(-2.61)
+
+  Differences come from a fully-interacted pooled model in which every
+  control is allowed its own slope by regime, so each equals the
+  difference of the two separate slopes above and the table reconciles.
+
+==============================================================================
+TABLE 4 — ECONOMIC VALUE, LONG-ONLY AND EXCESS OF CASH
+==============================================================================
+
+                                     long-only Q5   equal-weight
+  gross annualised return (%)               61.98          57.54
+  money-market rate (%)                     38.98          38.98
+  EXCESS annualised return (%)              15.36          12.41
+  excess volatility (%)                     12.05          10.44
+  Sharpe (excess of cash)                    1.27           1.19
+  max drawdown (%)                         -23.55         -27.83
+  daily turnover (%)                         17.3             --
+
+  Q5 minus equal-weight: +2.78% annually (t=+1.69)
+  Break-even round-trip cost (erases the +2.78% edge): 3.2 bp per round trip
+
+==============================================================================
+ROBUSTNESS — within-category coefficient at the headline horizon
+==============================================================================
+
+  subperiods:
+    2021-09-30 to 2023-04-17     8.01** (t=+2.36, n=394)
+    2023-04-18 to 2024-11-14     0.36   (t=+0.19, n=394)
+    2024-11-15 to 2026-06-16     5.96** (t=+2.49, n=395)
+
+  alternative flow definitions:
+    units growth (baseline)       4.78***(t=+3.01)
+    5-day units growth            7.23** (t=+2.56)
+    TL flow / lagged AUM          4.78***(t=+3.01)
+
+  placebo — flow randomly permuted within each day:
+    permuted flow                 0.38   (t=+0.49)  PASS
+
+  by investor count (a redemption moves units more in a small fund):
+    below median investors        6.17** (t=+2.52, 880 funds)
+    above median investors        4.24***(t=+2.97, 881 funds)
+
+[guard] mutual universe = 1796 funds (money-market excluded) — proceeding to Part II
+
+==============================================================================
+A. STALE-PRICING DIAGNOSTIC — first-order return autocorrelation
+==============================================================================
+
+  A fund holding liquid domestic assets should show autocorrelation near
+  zero. Persistent positive autocorrelation means today's NAV has not yet
+  absorbed information already in the underlying market, which is the
+  standard signature of stale or lagged valuation.
+
+  category          funds   mean AC(1)  median AC(1)   flag
+  PRECIOUS             16       0.1138        0.1059   STALE?
+  DEBT                 47       0.1068        0.1115   STALE?
+  FOREIGN_FX          565       0.0978        0.0877   elevated
+  MIXED                 9       0.0960        0.0871   elevated
+  FUND_BASKET          75       0.0950        0.0988   elevated
+  VARIABLE            146       0.0880        0.0769   elevated
+  EQUITY              448       0.0555        0.0467   elevated
+  HEDGE               379       0.0492        0.0393   
+  GOLD                 41       0.0400        0.0441   
+  PARTICIPATION        70       0.0228        0.0365   
+
+  Positive autocorrelation can indicate delayed valuation; the paper's
+  further tests are in 04_revision_analyses.py (section C3/D4).
+
+==============================================================================
+B. HEADLINE COEFFICIENT ON RESTRICTED UNIVERSES
+==============================================================================
+
+  universe                      funds          pooled    category x date FE
+  all funds (baseline)           1796      6.47***(+2.86)        4.78***(+3.01)
+  excl. foreign/FX               1231      9.63***(+4.00)        8.01***(+3.57)
+  excl. foreign/FX + hedge        777     11.07***(+3.90)        9.12***(+3.39)
+  domestic liquid core only       777     11.07***(+3.90)        9.12***(+3.39)
+
+
+==============================================================================
+C. FLOW-RETURN SENSITIVITY, CATEGORY BY CATEGORY
+==============================================================================
+
+  Estimated within each category separately (no cross-category variation
+  can contribute). Shows whether the pooled result rests on one or two
+  categories or is broad-based.
+
+  category          funds       coefficient     AC(1)
+  DEBT                 47      -1.14   (-0.55)     0.107
+  FOREIGN_FX          565      -1.34   (-1.38)     0.098
+  FUND_BASKET          75       1.82   (+0.89)     0.095
+  VARIABLE            146       1.16   (+0.44)     0.088
+  EQUITY              448      14.36***(+2.94)     0.055
+  HEDGE               379       8.08*  (+1.70)     0.049
+  GOLD                 41      -1.07   (-0.51)     0.040
+  PARTICIPATION        70       3.68   (+1.49)     0.023
